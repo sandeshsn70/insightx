@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: insightx-postgres
+    environment:
+      POSTGRES_DB: insightx
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Sandesh
+    ports:
+      - "5432:5432"
+    volumes:
+      - insightx-pgdata:/var/lib/postgresql/data
+
+  ml-service:
+    build: ./ml-service
+    container_name: insightx-ml
+    ports:
+      - "8000:8000"
+
+  backend:
+    build: ./backend
+    container_name: insightx-backend
+    depends_on:
+      - postgres
+      - ml-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/insightx
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Sandesh
+      ML_SERVICE_URL: http://ml-service:8000
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_API_URL: ${LLM_API_URL:-https://api.openai.com/v1/chat/completions}
+      LLM_EMBEDDING_URL: ${LLM_EMBEDDING_URL:-https://api.openai.com/v1/embeddings}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      LLM_EMBEDDING_MODEL: ${LLM_EMBEDDING_MODEL:-text-embedding-3-small}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: insightx-frontend
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    ports:
+      - "3000:3000"
+
+volumes:
+  insightx-pgdata:

@@ -1,0 +1,16 @@
+# backend
+backend/target/
+*.class
+
+# frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+
+# python
+ml-service/__pycache__/
+ml-service/*.pyc
+.venv/
+
+# env
+.env
